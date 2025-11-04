@@ -1,0 +1,165 @@
+
+
+// DOM Elementlerini Seçme
+const questionContainerElement = document.getElementById('quiz-container');
+const questionElement = document.getElementById('question-text');
+const answerButtonsElement = document.getElementById('answer-buttons');
+const nextButton = document.getElementById('next-btn');
+const resultsContainerElement = document.getElementById('results-container');
+const scoreElement = document.getElementById('score-text');
+const restartButton = document.getElementById('restart-btn');
+
+// Soruları ve Cevapları Tanımlama
+const questions = [
+    {
+        question: "Aşağıdaki ifadelerden doğru olan ifadeyi işaretleyiniz",
+        options: [
+            "Fizik muayeneye başlamadan önce bize yardımcı olması için tüm kan tahlillerini istememiz gerekir",
+            "Fizik muayeneye başlarken önce palpasyon ile başlanır, sonra oskültasyon ve en son inspeksiyon yapılır",
+            "Fizik muayeneye başlamadan önce hastanın anamnezini almak gerekir",
+            "Fizik muayeneye başlamadan önce bize yardımcı olması için PET-BT çektirmek gerekir",
+            "Fizik muayeneye başlamadan önce bize yardımcı olması için Bilgisaraylı Tomografi çektirmek gerekir"
+        ],
+        correctAnswer: "Fizik muayeneye başlamadan önce hastanın anamnezini almak gerekir"
+    },
+    {
+        question: "Aşağıdaki ifadelerden yanlış olanı işaretleyiniz",
+        options: [
+            "Pankreas karın içerisinde retroperitoneal yerleşimli bir organımızdır",
+            "Pankreas dokusunun normal anatomik olan bulunması gereken yerin dışında başka bir organ içinde bulunmasına ektopik pankreas denir",
+            "Akut pankreatitin en sık nedeni safra yolu taşları ve alkol kullanımıdır",
+            "Intrauterin dönemde emriyogenezis esnasında pankreasın dorsal ve ventral kısmının birleşmemesine annuler pankreas denir",
+            "Ektopik pankreas en sık mide, duodenum ve ileumda bulunur"
+        ],
+        correctAnswer: "Intrauterin dönemde emriyogenezis esnasında pankreasın dorsal ve ventral kısmının birleşmemesine annuler pankreas denir"
+    },
+    {
+        question: "Dijital rektal muayene ile ilgili aşağıdaki ifadelerden hangisi yanlıştır?",
+        options: [
+            "GIS kanaması düşünülen hastada rektal tuşe fizik muayenenin önemli bir parçası değildir",
+            "Anal kanalda ele gelen kitle olup olmadığı değerlendirilmelidir",
+            "Fekal inkontinans durumlarında anal sfinkterlerdeki kas tonusu değerlendirilmelidir",
+            "GIS kanamadan şüphelenilen hastalarda hematokezya ve ya melena olup olmadığı değerlendirilebilir",
+            "İşlem öncesi hastaya muayenenin nasıl yapılacağı ve neden yapılacağı konusunda bilgi verilmelidir"
+        ],
+        correctAnswer: "GIS kanaması düşünülen hastada rektal tuşe fizik muayenenin önemli bir parçası değildir"
+    },
+    {
+        question: "Aşağıdakilerden hangisi akut kolesistit sırasında tamamen çıkarılamayan safra kesesi ameliyatını tanımlamak için kullanılır?",
+        options: [
+            "Genişletilmiş kolesistektomi",
+            "Parsiyel kolesistektomi",
+            "Açık kolesistektomi",
+            "Laparoskopik kolesistektomi",
+            "Kolesistojejunostomi"
+        ],
+        correctAnswer: "Parsiyel kolesistektomi"
+    },
+    {
+        question: "Aşağıdakilerden hangisi perihiler kolanjiokarsinom vakalarında preoperatif olarak perkütan kolanjiografi yolu ile internal-eksternal safra yolu drenaj kateterinin yerleştirilmesinin getirdiği avantajlardan değildir?",
+        options: [
+            "Ameliyat sırasında kolestazın yarattığı kanamaya eğilimi azaltır",
+            "Ameliyat sırasında yapılan hepatikojejunostomi anastomozunun güvenle iyileşmesini sağlar",
+            "Ameliyat öncesi özellikle kolanjiti olan hastalarda enfeksiyonun kontrol edilmesinde önemli rol oynar. Sepsis gelişimini azaltır.",
+            "Karaciğer rezeksiyonu sonrasında geride kalacak karaciğer volümünün artmasını sağlar",
+            "Kolestazın tedavisini sağlayarak preoperatif dönemde hastanın beslenmesi ve yağ sindirimi açısından avantaj sağlar"
+        ],
+        correctAnswer: "Karaciğer rezeksiyonu sonrasında geride kalacak karaciğer volümünün artmasını sağlar"
+    },
+    {
+        question: "Akut apandisit'e bağlı karın ağrısının hangi vertebral ganglion seviyesinden başlaması beklenir?",
+        options: [
+            "8. torakal ganglion",
+            "Lomber ganglion",
+            "10. torakal ganglion",
+            "3. lomber ganglion",
+            "6. torakal ganglion"
+        ],
+        correctAnswer: "10. torakal ganglion"
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+// Testi başlatan fonksiyon
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    questionContainerElement.classList.remove('hide');
+    resultsContainerElement.classList.add('hide');
+    nextButton.classList.add('hide');
+    // Soruları her seferinde karıştır
+    questions.forEach(q => {
+        q.options.sort(() => Math.random() - 0.5);
+    });
+    showQuestion(questions[currentQuestionIndex]);
+}
+
+// Soruyu ekrana getiren fonksiyon
+function showQuestion(question) {
+    resetState();
+    questionElement.innerText = question.question;
+    question.options.forEach(optionText => {
+        const button = document.createElement('button');
+        button.innerText = optionText;
+        button.classList.add('btn');
+        button.addEventListener('click', () => selectAnswer(button, optionText, question.correctAnswer));
+        answerButtonsElement.appendChild(button);
+    });
+}
+
+// Bir önceki sorunun durumunu sıfırlayan fonksiyon
+function resetState() {
+    nextButton.classList.add('hide');
+    while (answerButtonsElement.firstChild) {
+        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+    }
+}
+
+// Cevap seçildiğinde çalışan fonksiyon
+function selectAnswer(selectedButton, selectedAnswer, correctAnswer) {
+    // Tüm butonları devre dışı bırak
+    Array.from(answerButtonsElement.children).forEach(button => {
+        button.disabled = true;
+        // Doğru cevabı yeşil yap
+        if (button.innerText === correctAnswer) {
+            button.classList.add('correct');
+        }
+    });
+
+    // Seçilen cevap yanlışsa kırmızı yap
+    if (selectedAnswer !== correctAnswer) {
+        selectedButton.classList.add('incorrect');
+    } else {
+        // Doğruysa skoru artır
+        score++;
+    }
+
+    // "Sonraki Soru" butonunu göster
+    if (questions.length > currentQuestionIndex + 1) {
+        nextButton.classList.remove('hide');
+    } else {
+        // Test bittiyse sonuçları göster
+        showResults();
+    }
+}
+
+// Sonuçları gösteren fonksiyon
+function showResults() {
+    questionContainerElement.classList.add('hide');
+    resultsContainerElement.classList.remove('hide');
+    scoreElement.innerText = score;
+}
+
+// "Sonraki Soru" butonuna tıklandığında
+nextButton.addEventListener('click', () => {
+    currentQuestionIndex++;
+    showQuestion(questions[currentQuestionIndex]);
+});
+
+// "Tekrar Başla" butonuna tıklandığında
+restartButton.addEventListener('click', startQuiz);
+
+// Testi Başlat
+startQuiz();
